@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1418">
+  <title>Forest Watch · Earth Intelligence</title>
+  <link rel="stylesheet" href="/vendor/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C9 3 3 7 4 15c.5 4 5 6 9 4 6-3 7-10 7-16Z"/><path d="M3 22c3-7 7-11 13-15"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 2-6 8h3l-5 7h6v5h4v-5h6l-5-7h3l-6-8Z"/></symbol>
+    <symbol id="i-area" viewBox="0 0 24 24"><path d="m4 5 12-2 5 8-6 10-11-4Z"/><circle cx="4" cy="5" r="1.5"/><circle cx="21" cy="11" r="1.5"/><circle cx="15" cy="21" r="1.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"><svg><use href="#i-leaf"/></svg></span><div><strong>Forest Watch</strong><small>EARTH INTELLIGENCE</small></div></div>
+    <div class="header-right"><span class="header-divider"></span><span class="status"><i></i> Workspace ready</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><div class="eyebrow"><span class="eyeline"></span> MONITORING WORKSPACE</div><h1>Forest change overview</h1><p>Explore satellite observations and investigate detected forest loss.</p></div>
+      <span class="source-badge" id="source"><svg><use href="#i-globe"/></svg> Loading observations</span>
+    </section>
+    <section class="metrics" aria-label="Summary metrics">
+      <article class="metric forest"><span class="metric-icon"><svg><use href="#i-tree"/></svg></span><div><span class="metric-label">Forest cover</span><strong id="cover">—</strong><small>Latest observation</small></div></article>
+      <article class="metric loss"><span class="metric-icon"><svg><use href="#i-area"/></svg></span><div><span class="metric-label">Newly cleared</span><strong id="cleared">—</strong><small>Between observations</small></div></article>
+      <article class="metric warning"><span class="metric-icon"><svg><use href="#i-alert"/></svg></span><div><span class="metric-label">Detected alerts</span><strong id="count">—</strong><small>Filtered regions</small></div></article>
+    </section>
+    <div class="workspace">
+      <section class="map-panel">
+        <div class="panel-head"><div><div class="eyebrow">SPATIAL VIEW</div><h2>Area of interest</h2></div><button id="fit" type="button" class="icon-button" title="Fit area to map" aria-label="Fit area to map"><svg><use href="#i-scan"/></svg></button></div>
+        <div class="map-wrap">
+          <div id="map" aria-label="Interactive satellite change map"></div>
+          <div class="map-tools"><div class="segmented" aria-label="Basemap style"><button id="satellite" class="active" aria-pressed="true" type="button"><svg><use href="#i-globe"/></svg> Satellite</button><button id="street" aria-pressed="false" type="button"><svg><use href="#i-layers"/></svg> Streets</button></div></div>
+          <div class="map-readout" id="coords">WGS 84</div>
+          <div id="tile-note" class="tile-note" hidden>Basemap unavailable. Enable scene imagery to view the local raster.</div>
+        </div>
+        <div class="map-footer">
+          <div class="legend"><span><i class="outline"></i> AOI</span><span><i class="alert-key"></i> Clearing</span></div>
+          <div class="layer-toggles"><label><input id="scene" type="checkbox"> Scene imagery</label><label><input id="show-alerts" type="checkbox" checked> Alerts</label></div>
+        </div>
+        <div class="compare">
+          <div class="compare-label"><strong>Observation comparison</strong><span id="blend-label">After</span></div>
+          <input id="blend" type="range" min="0" max="100" value="100" aria-label="Blend before and after scene imagery">
+          <div class="dates"><span id="date1">Before</span><span id="date2">After</span></div>
+        </div>
+      </section>
+      <aside class="side">
+        <section class="card"><div class="eyebrow">SATELLITE OBSERVATIONS</div><h2>Scene comparison</h2>
+          <div class="thumbs"><button id="before" type="button"><img src="/api/overlays/before.png" alt="Before observation"><span>Before</span></button><button id="after" type="button"><img src="/api/overlays/after.png" alt="After observation"><span>After</span></button></div>
+          <p class="hint">Select a dated scene to display it over the basemap.</p>
+        </section>
+        <section class="card alerts"><div class="eyebrow">REVIEW QUEUE</div><div class="card-title"><h2>Clearing alerts</h2><span id="alert-total" class="pill">0</span></div>
+          <p class="hint">Select an alert to inspect its location.</p>
+          <div id="alert-list"></div>
+          <div class="exports"><button id="geo" type="button"><svg><use href="#i-download"/></svg> GeoJSON</button><button id="csv" type="button">CSV</button></div>
+        </section>
+      </aside>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <footer>Forest Watch <span>·</span> Satellite change analysis <span>·</span> Model estimates require review</footer>
+  </main>
+  <script src="/vendor/leaflet.js"></script><script src="/app.js"></script>
+</body>
+</html>
